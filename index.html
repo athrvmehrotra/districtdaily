@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DistrictDaily: guess today's Indian district</title>
+<meta name="description" content="One mystery Indian district a day. Five clues, five guesses, no login.">
+<meta name="theme-color" content="#0b4a5e">
+
+<!-- ============ PART 1: HOW IT LOOKS (CSS) ============ -->
+<!-- The design is based on a palace window (jharokha) at festival time:
+     an evening sky over Indian monuments, a scalloped arch and a mango-leaf toran.
+     Each clue number sits in a small window that lights up when unlocked. -->
+<!-- Yatra One and Mukta are free fonts by Indian designers. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/yatra-one@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mukta@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/mukta@5/700.css">
+<style>
+  /* Change a colour here and it changes everywhere, except in the small drawings */
+  :root {
+    --rani: #b3124f;      /* title and main buttons */
+    --marigold: #f5a623;  /* borders and highlights */
+    --window: #fffaf2;    /* inside the arch */
+    --ink: #35103a;       /* text */
+    --muted: #775a72;     /* quieter text */
+    --line: #ecd5cf;
+    --leaf: #17653a;      /* winning colour */
+    --night: #2c1145;     /* monuments and ground */
+    --sky: linear-gradient(#0b4a5e, #1a8587 45%, #93c79c 70%, #f9cf6f 90%);
+
+    /* Small drawings */
+    --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='220' viewBox='0 0 960 220'%3E%3Cg fill='%23c5494f'%3E%3Cpath d='M0 220v-62q90-46 190-14t200-22q110-34 200 12t190-10q90-30 180 34v62z'/%3E%3C/g%3E%3Cg fill='%232c1145'%3E%3Cpath d='M16 206v-34h116v34z'/%3E%3Cpath d='M14 172h120v-4h-120zM16 168L22.5 153h103L132 168z'/%3E%3Cpath d='M20.5 153h107v-4h-107zM22.5 149L29.0 134h90L125.5 149z'/%3E%3Cpath d='M27.0 134h94v-4h-94zM29.0 130L35.5 115h77L119.0 130z'/%3E%3Cpath d='M33.5 115h81v-4h-81zM35.5 111L42.0 96h64L112.5 111z'/%3E%3Cpath d='M40.0 96h68v-4h-68zM42.0 92L48.5 77h51L106.0 92z'/%3E%3Cpath d='M46.5 77h55v-4h-55zM48.5 73L55.0 58h38L99.5 73z'/%3E%3Cpath d='M52.0 58q-2-18 12-18h20q14 0 12 18z'/%3E%3Cpath d='M61.5 41l1.5-12 1.5 12z'/%3E%3Cpath d='M72.5 41l1.5-12 1.5 12z'/%3E%3Cpath d='M83.5 41l1.5-12 1.5 12z'/%3E%3Cpath d='M156 206q5 -44.0 7 -88l4 0q-2 44.0 0 88z'/%3E%3Cg transform='translate(165 118)'%3E%3Cg%3E%3Cpath transform='rotate(-62)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(-28)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(8)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(40)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3C/g%3E%3Cg transform='scale(-1 1)'%3E%3Cpath transform='rotate(-62)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(-28)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(8)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(40)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M192 206q-4 -29.0 -6 -58l4 0q1 29.0 0 58z'/%3E%3Cg transform='translate(188 148)'%3E%3Cg%3E%3Cpath transform='rotate(-62)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(-28)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(8)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(40)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3C/g%3E%3Cg transform='scale(-1 1)'%3E%3Cpath transform='rotate(-62)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(-28)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(8)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(40)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M212 206v-12h176v12z'/%3E%3Cpath d='M248 194v-50h104v50z'/%3E%3Cpath d='M276 144v-10h48v10zM274 134q-12-26 12-42q10-6 14-18q4 12 14 18q24 16 12 42z'/%3E%3Cpath d='M253 144v-8q-5-12 9-19q14 7 9 19v8z'/%3E%3Cpath d='M329 144v-8q-5-12 9-19q14 7 9 19v8z'/%3E%3Cpath d='M219 194l2-86h6l2 86z'/%3E%3Cpath d='M217 148h14v4h-14zM218 108h12v4h-12zM219 107q0-9 5-13q5 4 5 13z'/%3E%3Cpath d='M375 194l2-86h6l2 86z'/%3E%3Cpath d='M373 148h14v4h-14zM374 108h12v4h-12zM375 107q0-9 5-13q5 4 5 13z'/%3E%3Cpath fill-rule='evenodd' d='M412 206v-96h-3v-6h7v-8h60v8h7v6h-3v96zM430 206h32v-52a16 16 0 0 0-32 0z'/%3E%3Cpath d='M428 96v-7h36v7z'/%3E%3Cpath d='M498 206q14-34 44-36h120q32 2 44 36z'/%3E%3Cpath d='M524 176v-40h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v6v40z'/%3E%3Cpath d='M522 178l3-58h20l3 58z'/%3E%3Cpath d='M523 120h24v-4h-24zM526 116v-12h2v12zM534 116v-12h2v12zM542 116v-12h2v12zM524 104q1-14 11-18q10 4 11 18z'/%3E%3Cpath d='M604 178l3-58h20l3 58z'/%3E%3Cpath d='M605 120h24v-4h-24zM608 116v-12h2v12zM616 116v-12h2v12zM624 116v-12h2v12zM606 104q1-14 11-18q10 4 11 18z'/%3E%3Cpath d='M668 178l3-58h20l3 58z'/%3E%3Cpath d='M669 120h24v-4h-24zM672 116v-12h2v12zM680 116v-12h2v12zM688 116v-12h2v12zM670 104q1-14 11-18q10 4 11 18z'/%3E%3Cpath d='M722 206v-10h92v10zM730 196q-2-46 38-46t38 46zM758 151v-10h20v10zM766 141v-20h4v20zM758 135h20v3h-20zM761 128h14v3h-14zM764 121h8v3h-8z'/%3E%3Cpath d='M834 206v-34h26v-14h44v48zM862 158q2-52 18-74h4q16 22 18 74zM872 84h20v-6h-20zM876 78q-2-8 6-11q8 3 6 11zM881 68v-14h2v14zM883 54l12 4-12 5zM836 172q2-18 14-24q8 6 10 24z'/%3E%3Cpath d='M911 206q4 -35.0 6 -70l4 0q-1 35.0 0 70z'/%3E%3Cg transform='translate(919 136)'%3E%3Cg%3E%3Cpath transform='rotate(-62)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(-28)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(8)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(40)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3C/g%3E%3Cg transform='scale(-1 1)'%3E%3Cpath transform='rotate(-62)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(-28)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(8)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3Cpath transform='rotate(40)' d='M0 0q16-13 33 5q-17-7-33-5z'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M0 205h960v15H0z'/%3E%3C/g%3E%3Cpath d='M66 206v-18q8-10 16 0v18z' fill='%23ffc94d'/%3E%3Cpath d='M71 157v-6.0a3.0 3.0 0 0 1 6 0v6.0z' fill='%23ffc94d'/%3E%3Cpath d='M71 138v-6.0a3.0 3.0 0 0 1 6 0v6.0z' fill='%23ffc94d'/%3E%3Cpath d='M71 119v-6.0a3.0 3.0 0 0 1 6 0v6.0z' fill='%23ffc94d'/%3E%3Cpath d='M71 100v-6.0a3.0 3.0 0 0 1 6 0v6.0z' fill='%23ffc94d'/%3E%3Cpath d='M288 194v-26q12-16 24 0v26z' fill='%23ffc94d'/%3E%3Cpath d='M260 184v-9.5a4.5 4.5 0 0 1 9 0v9.5z' fill='%23ffc94d'/%3E%3Cpath d='M331 184v-9.5a4.5 4.5 0 0 1 9 0v9.5z' fill='%23ffc94d'/%3E%3Cpath d='M260 163v-8.5a4.5 4.5 0 0 1 9 0v8.5z' fill='%23ffc94d'/%3E%3Cpath d='M331 163v-8.5a4.5 4.5 0 0 1 9 0v8.5z' fill='%23ffc94d'/%3E%3Cpath d='M532 151v-8.0a3.0 3.0 0 0 1 6 0v8.0z' fill='%23ffc94d'/%3E%3Cpath d='M614 151v-8.0a3.0 3.0 0 0 1 6 0v8.0z' fill='%23ffc94d'/%3E%3Cpath d='M678 151v-8.0a3.0 3.0 0 0 1 6 0v8.0z' fill='%23ffc94d'/%3E%3Cpath d='M560 158v-7.0a3.0 3.0 0 0 1 6 0v7.0z' fill='%23ffc94d'/%3E%3Cpath d='M578 158v-7.0a3.0 3.0 0 0 1 6 0v7.0z' fill='%23ffc94d'/%3E%3Cpath d='M640 158v-7.0a3.0 3.0 0 0 1 6 0v7.0z' fill='%23ffc94d'/%3E%3Cpath d='M875 206v-22q7-9 14 0v22z' fill='%23ffc94d'/%3E%3Cpath d='M844 198v-10.0a4.0 4.0 0 0 1 8 0v10.0z' fill='%23ffc94d'/%3E%3C/svg%3E");
+    --kites: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='330' viewBox='0 0 300 330'%3E%3Cg transform='translate(60 70) rotate(-18)'%3E%3Cpath d='M0-20L16 0L0 22L-16 0z' fill='%23f5a623'/%3E%3Cpath d='M0-20L16 0H-16z' fill='%23d81b60'/%3E%3Cpath d='M0 22l-6 9h12zM0-20V22' fill='%23f5a623' stroke='%23fff3d6' stroke-width='1'/%3E%3Cpath d='M0 30q12 22-6 46t4 44' fill='none' stroke='%23fff3d6' stroke-width='1' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate(205 40) rotate(14)'%3E%3Cpath d='M0-20L16 0L0 22L-16 0z' fill='%232fb9a8'/%3E%3Cpath d='M0-20L16 0H-16z' fill='%23ffd35c'/%3E%3Cpath d='M0 22l-6 9h12zM0-20V22' fill='%232fb9a8' stroke='%23fff3d6' stroke-width='1'/%3E%3Cpath d='M0 30q12 22-6 46t4 44' fill='none' stroke='%23fff3d6' stroke-width='1' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate(150 190) rotate(-8)'%3E%3Cpath d='M0-20L16 0L0 22L-16 0z' fill='%23e8505b'/%3E%3Cpath d='M0-20L16 0H-16z' fill='%23fff3d6'/%3E%3Cpath d='M0 22l-6 9h12zM0-20V22' fill='%23e8505b' stroke='%23fff3d6' stroke-width='1'/%3E%3Cpath d='M0 30q12 22-6 46t4 44' fill='none' stroke='%23fff3d6' stroke-width='1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E");
+    --window-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cpath d='M4 46V22Q4 17 8 16Q8 9 15 9Q18 4 22 2Q26 4 29 9Q36 9 36 16Q40 17 40 22V46z' fill='%230c5f68' stroke='%23f5a623' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --window-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cpath d='M4 46V22Q4 17 8 16Q8 9 15 9Q18 4 22 2Q26 4 29 9Q36 9 36 16Q40 17 40 22V46z' fill='%23fffaf2' stroke='%23dcc6c8' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --toran: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='46' viewBox='0 0 64 46'%3E%3Cpath d='M0 6h64' stroke='%238c0f41' stroke-width='2'/%3E%3Cpath d='M16 7q-8 13 0 28q8-15 0-28z' fill='%231d7a46'/%3E%3Cpath d='M16 9v21' stroke='%237fc08f' stroke-width='1'/%3E%3Cpath d='M48 7q-8 13 0 28q8-15 0-28z' fill='%231d7a46'/%3E%3Cpath d='M48 9v21' stroke='%237fc08f' stroke-width='1'/%3E%3Ccircle cx='0' cy='7' r='6' fill='%23f08a00'/%3E%3Ccircle cx='0' cy='7' r='3.3' fill='%23ffc233'/%3E%3Ccircle cx='64' cy='7' r='6' fill='%23f08a00'/%3E%3Ccircle cx='64' cy='7' r='3.3' fill='%23ffc233'/%3E%3Ccircle cx='32' cy='7' r='6' fill='%23f08a00'/%3E%3Ccircle cx='32' cy='7' r='3.3' fill='%23ffc233'/%3E%3Ccircle cx='32' cy='18' r='5' fill='%23f08a00'/%3E%3Ccircle cx='32' cy='18' r='2.8' fill='%23ffc233'/%3E%3Ccircle cx='32' cy='28' r='4' fill='%23f08a00'/%3E%3Ccircle cx='32' cy='28' r='2.2' fill='%23ffc233'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    color: var(--ink); background: var(--sky);
+    font: 18px/1.5 "Mukta", "Nirmala UI", "Segoe UI", sans-serif;
+  }
+  p { margin: 0 0 12px; }
+  h1, h2 { margin: 0; font-family: "Yatra One", Georgia, serif; font-weight: 400; line-height: 1.15; }
+
+  /* The window */
+  main { position: relative; z-index: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 14px 12px 0; }
+  /* Kites on both sides, only where there is room */
+  @media (min-width: 900px) {
+    body::before, body::after {
+      content: ""; position: absolute; top: 60px; left: calc(25% - 270px); width: 300px; height: 330px;
+      background: var(--kites) no-repeat;
+    }
+    body::after { left: auto; right: calc(25% - 270px); top: 120px; transform: scaleX(-1); }
+  }
+  header { position: relative; text-align: center; }
+  #arch { display: block; overflow: visible; width: 100%; height: auto; }
+  .title { position: absolute; inset: auto 0 6px; }
+  h1 { font-size: clamp(34px, 10.5vw, 46px); color: var(--rani); }
+  #dayLabel { margin: 0; font-size: 19px; font-weight: 700; }
+  .body {
+    min-height: 60vh; padding: 0 20px 26px; background: var(--window);
+    border: solid var(--marigold); border-width: 0 4px 4px;
+  }
+  .toran { height: 46px; margin: 0 -20px 12px; background: var(--toran) center top repeat-x; }
+  #gemLabel { margin: 0 0 6px; text-align: center; font-weight: 700; color: var(--leaf); }
+  .intro { color: var(--muted); text-align: center; text-wrap: balance; }
+
+  /* The clues: each number is a window that lights up when unlocked */
+  #clues { list-style: none; margin: 0 0 18px; padding: 0; }
+  #clues li { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; }
+  #clues .number {
+    flex: none; width: 44px; height: 48px; line-height: 56px; text-align: center; color: #ffffff;
+    font-weight: 700; font-size: 20px; background: var(--window-lit) center / contain no-repeat;
+  }
+  #clues .text { flex: 1; padding: 9px 6px 5px; border-radius: 8px; }
+  #clues .locked { padding: 2px 0; color: var(--muted); }
+  #clues .locked .number { color: var(--muted); background-image: var(--window-dark); }
+  #clues .new .number { animation: open .5s ease-out; }
+  #clues .new .text { animation: arrive 1.6s ease-out; }
+  @keyframes open { from { transform: scaleX(.1); } }
+  @keyframes arrive { from { background: #ffdc8f; } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { #clues .new * { animation: none; } }
+
+  /* Guessing */
+  label { display: block; margin-bottom: 4px; font-weight: 700; }
+  input, select {
+    width: 100%; padding: 11px 14px; font: inherit; color: inherit;
+    background: #ffffff; border: 2px solid var(--rani); border-radius: 10px;
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  #matches { max-height: 300px; overflow-y: auto; }
+  #matches button {
+    display: block; width: 100%; min-height: 48px; padding: 9px 14px;
+    font: inherit; text-align: left; color: inherit; cursor: pointer;
+    background: none; border: 0; border-bottom: 1px solid var(--line);
+  }
+  #matches button:hover { background: #ffe7b3; }
+  #message { margin: 10px 0 0; font-weight: 700; color: var(--rani); }
+  #message:empty { margin: 0; }
+
+  /* The answer */
+  #ending {
+    padding: 26px 24px; text-align: center; color: #ffffff; background: var(--ink);
+    border-radius: 14px; outline: 2px solid var(--marigold); outline-offset: -9px;
+  }
+  #ending.won { background: var(--leaf); }
+  #ending h2 { font-size: 31px; text-wrap: balance; }
+  #endingScore { margin: 4px 0 10px; font-weight: 700; color: #ffd98a; }
+  #endingFact { margin: 0; }
+  #endingStreak { margin: 14px 0 0; font-weight: 700; color: #ffd98a; }
+
+  /* Buttons */
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .buttons button {
+    flex: 1 1 130px; min-height: 48px; padding: 9px 14px; font: inherit; font-weight: 700;
+    color: var(--rani); background: var(--window); cursor: pointer;
+    border: 2px solid var(--rani); border-radius: 10px;
+  }
+  .buttons button.main { color: #ffffff; background: var(--rani); }
+  .buttons button:hover { color: #ffffff; background: var(--ink); border-color: var(--ink); }
+  #shareWhatsApp { flex-basis: 100%; }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--marigold); outline-offset: 2px;
+  }
+  #matches button:focus-visible { outline-offset: -3px; }
+
+  .note { font-size: 16px; color: var(--muted); }
+  #shareMessage { min-height: 24px; margin: 8px 0 0; text-align: center; }
+  #stateQuestion { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+  /* The monuments stand on top of the footer */
+  footer {
+    margin-top: auto; padding: 186px 20px 20px; font-size: 14px; text-align: center; color: #ffffff;
+    background: linear-gradient(var(--night), var(--night)) 0 163px no-repeat, var(--skyline) center top / 720px 165px repeat-x;
+  }
+  /* On wide screens they rise up beside the window */
+  @media (min-width: 900px) { footer {
+      margin-top: -150px; padding-top: 236px;
+      background-size: auto, 960px 220px; background-position: 0 218px, center top;
+    } }
+  footer a { color: inherit; }
+  footer a:focus-visible { outline: 3px solid var(--marigold); }
+
+  dialog {
+    width: calc(100% - 32px); max-width: 400px; padding: 26px 24px; text-align: center;
+    color: var(--ink); background: var(--window); border: 4px solid var(--marigold); border-radius: 16px;
+  }
+  dialog h2 { margin-bottom: 8px; font-size: 27px; color: var(--rani); text-wrap: balance; }
+  dialog::backdrop { background: rgb(53 16 58 / 75%); }
+</style>
+</head>
+<body>
+
+<!-- ============ PART 2: WHAT IS ON THE PAGE (HTML) ============ -->
+<main>
+  <header>
+    <!-- The scalloped arch -->
+    <svg id="arch" viewBox="0 0 400 170" aria-hidden="true">
+      <path d="M2.5 172V128A24 24 0 0 1 24 92A24 24 0 0 1 56 66A24 24 0 0 1 98 48A24 24 0 0 1 144 36Q184 34 200 10Q216 34 256 36A24 24 0 0 1 302 48A24 24 0 0 1 344 66A24 24 0 0 1 376 92A24 24 0 0 1 397.5 128V172" fill="#fffaf2" stroke="#f5a623" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="200" cy="8" r="6" fill="#f5a623"/>
+    </svg>
+    <div class="title">
+      <h1>DistrictDaily</h1>
+      <p id="dayLabel"></p>
+    </div>
+  </header>
+
+  <div class="body">
+  <div class="toran" aria-hidden="true"></div>
+  <p id="gemLabel" hidden>Hidden gem: a lesser-known district</p>
+  <p class="intro">Name the Indian district. Each wrong guess unlocks an easier clue.</p>
+
+  <ol id="clues"></ol>
+
+  <div id="guessArea">
+    <label for="guessBox">Your guess</label>
+    <input id="guessBox" type="text" autocomplete="off" placeholder="Type a district or state">
+    <div id="matches"></div>
+  </div>
+
+  <p id="message" role="status"></p>
+
+  <section id="ending" hidden>
+    <h2 id="endingTitle"></h2>
+    <p id="endingScore"></p>
+    <p id="endingFact"></p>
+    <p id="endingStreak"></p>
+  </section>
+
+  <div id="shareArea" hidden>
+    <div class="buttons">
+      <button type="button" id="shareWhatsApp" class="main">Share on WhatsApp</button>
+      <button type="button" id="shareCopy">Copy result</button>
+    </div>
+    <p id="shareMessage" class="note" role="status"></p>
+  </div>
+
+  <!-- Optional question, asked once after a player's first game -->
+  <section id="stateQuestion" hidden>
+    <label for="stateChoice">Which state or union territory are you from?</label>
+    <p class="note">Optional. It helps make the puzzles fair for everyone.</p>
+    <select id="stateChoice"></select>
+    <div class="buttons">
+      <button type="button" id="stateSkip">Skip</button>
+      <button type="button" id="stateSave" class="main">Save</button>
+    </div>
+  </section>
+  <p id="stateThanks" class="note" role="status"></p>
+
+  <!-- Streak popup. Switched OFF until login exists: see loginReady below -->
+  <dialog id="revivePopup" aria-labelledby="reviveTitle">
+    <h2 id="reviveTitle"></h2>
+    <p>You missed a day. Log in to bring your streak back. You can do this once a month.</p>
+    <p class="note">You can always play the daily puzzle without logging in.</p>
+    <p id="reviveMessage" class="note" role="status"></p>
+    <div class="buttons">
+      <button type="button" id="reviveNo">Start a new streak</button>
+      <button type="button" id="reviveLogin" class="main">Log in</button>
+    </div>
+  </dialog>
+  </div>
+</main>
+<footer>
+  District list from <a href="https://themapsdaily.com">TheMapsDaily</a>
+  (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), edited for this game.
+</footer>
+
+<!-- ============ THE DISTRICT LIST ============ -->
+<!-- 791 districts, checked in December 2026. You rarely need to edit this. -->
+<!-- Data: TheMapsDaily (themapsdaily.com), CC BY 4.0, trimmed and lightly edited. -->
+<script>
+const districtsByState = {
+  "Andaman and Nicobar Islands": ["Nicobars", "North and Middle Andaman", "South Andamans"],
+  "Andhra Pradesh": ["Alluri Sitharama Raju", "Anakapalli", "Ananthapuramu", "Annamayya", "Bapatla", "Chittoor", "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool", "Markapuram", "NTR", "Nandyal", "Palnadu", "Parvathipuram Manyam", "Polavaram", "Prakasam", "Sri Potti Sriramulu Nellore", "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram", "West Godavari", "Y.S.R. Kadapa"],
+  "Arunachal Pradesh": ["Anjaw", "Bichom", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle", "Keyi Panyor", "Kra Daadi", "Kurung Kumey", "Leparada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang", "Lower Subansiri", "Namsai", "Pakke Kessang", "Papum Pare", "Shi Yomi", "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"],
+  "Assam": ["Bajali", "Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metro", "Karbi Anglong", "Kokrajhar", "Lakhimpur", "Majuli", "Marigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara Mancachar", "Sribhumi", "Tamulpur", "Tinsukia", "Udalguri", "West Karbi Anglong"],
+  "Bihar": ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "Gaya Ji", "Gopalganj", "Jamui", "Jehanabad", "Kaimur (Bhabua)", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Pashchim Champaran", "Patna", "Purbi Champaran", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali"],
+  "Chandigarh": ["Chandigarh"],
+  "Chhattisgarh": ["Balod", "Balodabazar-Bhatapara", "Balrampur-Ramanujganj", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dakshin Bastar Dantewada", "Dhamtari", "Durg", "Gariyaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabeerdham", "Khairagarh-Chhuikhadan-Gandai", "Kondagaon", "Korba", "Korea", "Mahasamund", "Manendragarh-Chirmiri-Bharatpur", "Mohla-Manpur-Ambagarh Chouki", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sakti", "Sarangarh-Bilaigarh", "Sukma", "Surajpur", "Surguja", "Uttar Bastar Kanker"],
+  "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
+  "Delhi": ["Central Delhi", "Central North Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Old Delhi", "Outer North Delhi", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"],
+  "Goa": ["Kushavati", "North Goa", "South Goa"],
+  "Gujarat": ["Ahmedabad", "Amreli", "Anand", "Arvalli", "Banas Kantha", "Bharuch", "Bhavnagar", "Botad", "Chhotaudepur", "Dahod", "Dangs", "Devbhumi Dwarka", "Gandhinagar", "Gir Somnath", "Jamnagar", "Junagadh", "Kachchh", "Kheda", "Mahesana", "Mahisagar", "Morbi", "Narmada", "Navsari", "Panch Mahals", "Patan", "Porbandar", "Rajkot", "Sabar Kantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad", "Vav-Tharad"],
+  "Haryana": ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hansi", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
+  "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
+  "Jammu and Kashmir": ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
+  "Jharkhand": ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahebganj", "Saraikela Kharsawan", "Simdega", "West Singhbhum"],
+  "Karnataka": ["Bagalkote", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru South", "Bengaluru Urban", "Bidar", "Chamarajanagar", "Chikkaballapura", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada", "Vijayanagara", "Vijayapura", "Yadgir"],
+  "Keralam": ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
+  "Ladakh": ["Changthang", "Drass", "Kargil", "Leh", "Nubra", "Sham", "Zanskar"],
+  "Lakshadweep": ["Lakshadweep"],
+  "Madhya Pradesh": ["Agar-Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa (East Nimar)", "Khargone (West Nimar)", "Maihar", "Mandla", "Mandsaur", "Mauganj", "Morena", "Narmadapuram", "Narsimhapur", "Neemuch", "Niwari", "Pandhurna", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
+  "Maharashtra": ["Ahilyanagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur", "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia", "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane", "Wardha", "Washim", "Yavatmal"],
+  "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Tengnoupal", "Thoubal", "Ukhrul"],
+  "Meghalaya": ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
+  "Mizoram": ["Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saitual", "Serchhip", "Siaha"],
+  "Nagaland": ["Chumoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Meluri", "Mokokchung", "Mon", "Niuland", "Noklak", "Peren", "Phek", "Shamator", "Tseminyu", "Tuensang", "Wokha", "Zunheboto"],
+  "Odisha": ["Anugola", "Balangir", "Baleshwar", "Baragada", "Bhadrak", "Boudh", "Debagada", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghapur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamala", "Kataka", "Kendrapada", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagada", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundaragada"],
+  "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"],
+  "Punjab": ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Malerkotla", "Mansa", "Moga", "Pathankot", "Patiala", "Rupnagar", "Sahibzada Ajit Singh Nagar", "Sangrur", "Shahid Bhagat Singh Nagar", "Sri Muktsar Sahib", "Tarn Taran"],
+  "Rajasthan": ["Ajmer", "Alwar", "Balotra", "Banswara", "Baran", "Barmer", "Beawar", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Deeg", "Dholpur", "Didwana-Kuchaman", "Dungarpur", "Ganganagar", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Khairthal-Tijara", "Kota", "Kotputli-Behror", "Nagaur", "Pali", "Phalodi", "Pratapgarh", "Rajsamand", "Salumbar", "Sawai Madhopur", "Sikar", "Sirohi", "Tonk", "Udaipur"],
+  "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
+  "Tamil Nadu": ["Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kancheepuram", "Kanniyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi", "Thanjavur", "The Nilgiris", "Theni", "Thiruvallur", "Thiruvarur", "Thoothukkudi", "Tiruchirappalli", "Tirunelveli", "Tirupathur", "Tiruppur", "Tiruvannamalai", "Vellore", "Viluppuram", "Virudhunagar"],
+  "Telangana": ["Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagitial", "Jangoan", "Jayashankar Bhupalapally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Kumuram Bheem Asifabad", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"],
+  "Tripura": ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Unakoti", "West Tripura"],
+  "Uttar Pradesh": ["Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Bara Banki", "Bareilly", "Basti", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar", "Lalitpur", "Lucknow", "Mahoba", "Mahrajganj", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Rae Bareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Sant Ravidas Nagar", "Shahjahanpur", "Shamli", "Shrawasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"],
+  "Uttarakhand": ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
+  "West Bengal": ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"]
+};
+
+// Old names, other spellings and main cities, so players can find a district
+// by the name they know.
+const otherNames = {
+  "Ahilyanagar, Maharashtra": ["Ahmednagar"],
+  "Alappuzha, Keralam": ["Alleppey"],
+  "Amroha, Uttar Pradesh": ["Jyotiba Phule Nagar"],
+  "Ananthapuramu, Andhra Pradesh": ["Anantapur"],
+  "Anugola, Odisha": ["Angul"],
+  "Arvalli, Gujarat": ["Aravalli"],
+  "Ayodhya, Uttar Pradesh": ["Faizabad"],
+  "Balangir, Odisha": ["Bolangir"],
+  "Baleshwar, Odisha": ["Balasore"],
+  "Ballari, Karnataka": ["Bellary"],
+  "Banas Kantha, Gujarat": ["Banaskantha"],
+  "Bara Banki, Uttar Pradesh": ["Barabanki"],
+  "Baragada, Odisha": ["Bargarh"],
+  "Beed, Maharashtra": ["Bid"],
+  "Belagavi, Karnataka": ["Belgaum"],
+  "Bengaluru South, Karnataka": ["Ramanagara"],
+  "Bengaluru Urban, Karnataka": ["Bangalore"],
+  "Bharuch, Gujarat": ["Broach"],
+  "Budgam, Jammu and Kashmir": ["Badgam"],
+  "Chennai, Tamil Nadu": ["Madras"],
+  "Chhatrapati Sambhajinagar, Maharashtra": ["Aurangabad", "Sambhajinagar"],
+  "Chhotaudepur, Gujarat": ["Chhota Udaipur"],
+  "Chikkamagaluru, Karnataka": ["Chikmagalur"],
+  "Chittorgarh, Rajasthan": ["Chittaurgarh"],
+  "Cooch Behar, West Bengal": ["Koch Bihar"],
+  "Dakshin Bastar Dantewada, Chhattisgarh": ["Dantewada"],
+  "Dakshina Kannada, Karnataka": ["Mangaluru", "Mangalore", "South Kanara"],
+  "Dangs, Gujarat": ["Dang"],
+  "Davanagere, Karnataka": ["Davangere"],
+  "Debagada, Odisha": ["Deogarh"],
+  "Dharashiv, Maharashtra": ["Osmanabad"],
+  "Dima Hasao, Assam": ["North Cachar Hills"],
+  "Dr. B.R. Ambedkar Konaseema, Andhra Pradesh": ["Amalapuram"],
+  "East Khasi Hills, Meghalaya": ["Shillong"],
+  "East Singhbhum, Jharkhand": ["Jamshedpur"],
+  "Ernakulam, Keralam": ["Kochi", "Cochin"],
+  "Ferozepur, Punjab": ["Firozpur"],
+  "Ganganagar, Rajasthan": ["Sri Ganganagar"],
+  "Gangtok, Sikkim": ["East Sikkim"],
+  "Gautam Buddha Nagar, Uttar Pradesh": ["Noida"],
+  "Gurugram, Haryana": ["Gurgaon"],
+  "Gyalshing, Sikkim": ["West Sikkim"],
+  "Hanumakonda, Telangana": ["Hanamkonda"],
+  "Haridwar, Uttarakhand": ["Hardwar"],
+  "Hathras, Uttar Pradesh": ["Mahamaya Nagar"],
+  "Hisar, Haryana": ["Hissar"],
+  "Hooghly, West Bengal": ["Hugli"],
+  "Howrah, West Bengal": ["Haora"],
+  "Jagatsinghapur, Odisha": ["Jagatsinghpur"],
+  "Jagitial, Telangana": ["Jagtial"],
+  "Jalandhar, Punjab": ["Jullundur"],
+  "Jalore, Rajasthan": ["Jalor"],
+  "Jangoan, Telangana": ["Jangaon"],
+  "Kabeerdham, Chhattisgarh": ["Kawardha", "Kabirdham"],
+  "Kachchh, Gujarat": ["Kutch"],
+  "Kalaburagi, Karnataka": ["Gulbarga"],
+  "Kamrup Metro, Assam": ["Guwahati"],
+  "Kancheepuram, Tamil Nadu": ["Kanchipuram"],
+  "Kandhamala, Odisha": ["Kandhamal"],
+  "Kanniyakumari, Tamil Nadu": ["Kanyakumari"],
+  "Kannur, Keralam": ["Cannanore"],
+  "Kasganj, Uttar Pradesh": ["Kanshiram Nagar"],
+  "Kataka, Odisha": ["Cuttack"],
+  "Kendrapada, Odisha": ["Kendrapara"],
+  "Kendujhar, Odisha": ["Keonjhar"],
+  "Kheri, Uttar Pradesh": ["Lakhimpur Kheri"],
+  "Khordha, Odisha": ["Khurda", "Bhubaneswar"],
+  "Kodagu, Karnataka": ["Coorg"],
+  "Kolkata, West Bengal": ["Calcutta"],
+  "Kollam, Keralam": ["Quilon"],
+  "Korea, Chhattisgarh": ["Koriya"],
+  "Kozhikode, Keralam": ["Calicut"],
+  "Lawngtlai, Mizoram": ["Chhimtuipui"],
+  "Mahesana, Gujarat": ["Mehsana"],
+  "Mahrajganj, Uttar Pradesh": ["Maharajganj"],
+  "Malda, West Bengal": ["Maldah"],
+  "Mangan, Sikkim": ["North Sikkim"],
+  "Marigaon, Assam": ["Morigaon"],
+  "Mumbai City, Maharashtra": ["Bombay"],
+  "Munger, Bihar": ["Monghyr"],
+  "Mysuru, Karnataka": ["Mysore"],
+  "NTR, Andhra Pradesh": ["Vijayawada"],
+  "Namchi, Sikkim": ["South Sikkim"],
+  "Narmadapuram, Madhya Pradesh": ["Hoshangabad"],
+  "Nashik, Maharashtra": ["Nasik"],
+  "Nayagada, Odisha": ["Nayagarh"],
+  "Nuh, Haryana": ["Mewat"],
+  "Palakkad, Keralam": ["Palghat"],
+  "Panch Mahals, Gujarat": ["Panchmahal"],
+  "Papum Pare, Arunachal Pradesh": ["Itanagar"],
+  "Paschim Bardhaman, West Bengal": ["Asansol", "West Bardhaman"],
+  "Paschim Medinipur, West Bengal": ["Midnapore", "West Medinipur"],
+  "Pashchim Champaran, Bihar": ["West Champaran", "Bettiah"],
+  "Prayagraj, Uttar Pradesh": ["Allahabad"],
+  "Puducherry, Puducherry": ["Pondicherry"],
+  "Pune, Maharashtra": ["Poona"],
+  "Purba Bardhaman, West Bengal": ["Burdwan", "East Bardhaman"],
+  "Purba Medinipur, West Bengal": ["East Medinipur"],
+  "Purbi Champaran, Bihar": ["East Champaran", "Motihari"],
+  "Purnia, Bihar": ["Purnea"],
+  "Rupnagar, Punjab": ["Ropar"],
+  "Sabar Kantha, Gujarat": ["Sabarkantha"],
+  "Sahebganj, Jharkhand": ["Sahibganj"],
+  "Sahibzada Ajit Singh Nagar, Punjab": ["Mohali", "SAS Nagar"],
+  "Sant Ravidas Nagar, Uttar Pradesh": ["Bhadohi"],
+  "Saran, Bihar": ["Chapra"],
+  "Shahid Bhagat Singh Nagar, Punjab": ["Nawanshahr", "SBS Nagar"],
+  "Shivamogga, Karnataka": ["Shimoga"],
+  "Shrawasti, Uttar Pradesh": ["Shravasti"],
+  "Siaha, Mizoram": ["Saiha"],
+  "Sivasagar, Assam": ["Sibsagar"],
+  "Sonipat, Haryana": ["Sonepat"],
+  "South Andamans, Andaman and Nicobar Islands": ["Port Blair"],
+  "Sri Potti Sriramulu Nellore, Andhra Pradesh": ["SPSR"],
+  "Sri Sathya Sai, Andhra Pradesh": ["Puttaparthi"],
+  "Sribhumi, Assam": ["Karimganj"],
+  "Subarnapur, Odisha": ["Sonepur", "Sonapur"],
+  "Sundaragada, Odisha": ["Sundargarh"],
+  "Thanjavur, Tamil Nadu": ["Tanjore"],
+  "The Nilgiris, Tamil Nadu": ["Ooty"],
+  "Thiruvallur, Tamil Nadu": ["Tiruvallur"],
+  "Thiruvananthapuram, Keralam": ["Trivandrum"],
+  "Thiruvarur, Tamil Nadu": ["Tiruvarur"],
+  "Thoothukkudi, Tamil Nadu": ["Tuticorin", "Thoothukudi"],
+  "Thrissur, Keralam": ["Trichur"],
+  "Tiruchirappalli, Tamil Nadu": ["Trichy"],
+  "Tumakuru, Karnataka": ["Tumkur"],
+  "Udham Singh Nagar, Uttarakhand": ["Rudrapur"],
+  "Uttar Bastar Kanker, Chhattisgarh": ["Kanker"],
+  "Uttara Kannada, Karnataka": ["Karwar", "North Kanara"],
+  "Vadodara, Gujarat": ["Baroda"],
+  "Varanasi, Uttar Pradesh": ["Banaras", "Benares", "Kashi"],
+  "Vijayanagara, Karnataka": ["Hospet", "Hampi"],
+  "Vijayapura, Karnataka": ["Bijapur"],
+  "Viluppuram, Tamil Nadu": ["Villupuram"],
+  "Visakhapatnam, Andhra Pradesh": ["Vizag"],
+  "Y.S.R. Kadapa, Andhra Pradesh": ["YSR", "Cuddapah"]
+};
+
+// Turn the lists above into names like "Kannauj, Uttar Pradesh"
+const districts = Object.entries(districtsByState).flatMap(
+  ([state, names]) => names.map((name) => name + ", " + state)
+);
+</script>
+
+<!-- ============ PART 3: HOW IT WORKS (JavaScript) ============ -->
+<script>
+// ---------- The puzzles ----------
+// One puzzle per day, in this order. To add one, copy a whole { ... } block,
+// put a comma between blocks, and change the words inside.
+// Each answer must be spelled exactly as it is in the district list above.
+const puzzles = [
+  // Day 1
+  {
+    answer: "Lucknow, Uttar Pradesh",
+    clues: [
+      "This district is known for its mango orchards.",
+      "The Gomti river winds through this district.",
+      "Its royal kitchens were known for dum pukht, food cooked slowly in a sealed pot.",
+      "A nawab built its grand imambara partly to give people work during a famine.",
+      "It is famous for chikankari embroidery and Tunday kebabs."
+    ],
+    fact: "In 2025, Lucknow became India's second UNESCO Creative City of Gastronomy, after Hyderabad.",
+    sources: [
+      "Clue 1: https://nhb.gov.in/pdf/LucknowBrochure.pdf",
+      "Clues 2 and 5: https://www.incredibleindia.gov.in/en/uttar-pradesh/lucknow",
+      "Clue 3: https://www.dailymirror.lk/print/international/Kebabs-biryani-and-much-more-Indian-city-on-Unesco-culinary-list/107-328452",
+      "Clue 4: https://www.deccanherald.com/amp/story/lifestyle/travel/tales-from-awadh-3930462",
+      "Fact: https://india.un.org/en/node/304416"
+    ]
+  },
+  // Day 2
+  {
+    answer: "Kolhapur, Maharashtra",
+    clues: [
+      "The jaggery made here is officially protected, so others can't use its name.",
+      "A famous meal here comes with two gravies, one red and one white.",
+      "Its ruler Shahu Maharaj promoted free education and fought untouchability.",
+      "Its best-known temple is for Goddess Mahalakshmi, whom locals call Ambabai.",
+      "A well-known style of handmade leather chappal is named after this place."
+    ],
+    fact: "Kolhapuri chappals are not only from Kolhapur. Eight districts in Maharashtra and Karnataka share the right to use the name.",
+    sources: [
+      "Clue 1: https://search.ipindia.gov.in/GIRPublic/Application/Details/240",
+      "Clue 2: https://www.incredibleindia.gov.in/en/maharashtra/kolhapur",
+      "Clue 3: https://en.wikipedia.org/wiki/Kolhapur (find a stronger source)",
+      "Clue 4: https://sakalam.org/temples/shri-mahalakshmi-temple-kolhapur/",
+      "Clue 5 and fact: https://www.gktoday.in/gi-tag-namma-kolhapuri-chappals/"
+    ]
+  },
+  // Day 3
+  {
+    answer: "Kannauj, Uttar Pradesh",
+    clues: [
+      "This place is a well-known market for tobacco.",
+      "The Ganga flows along this district.",
+      "Emperor Harsha made this place his capital.",
+      "Craftspeople here bottle the smell of first rain on dry soil.",
+      "It is called the perfume capital of India."
+    ],
+    fact: "The name of Kannauj's traditional perfume is officially protected. Its rain-scented attar, mitti attar, is made by distilling baked clay.",
+    // Sources are for you, not the player. Open and read each one.
+    sources: [
+      "Clues 1, 2 and 3: https://kannauj.dcourts.gov.in/?p=5859",
+      "Clue 4 and fact: https://www.nationalgeographic.com/travel/article/how-did-kannauj-become-a-perfume-capital",
+      "Clue 5: https://www.nationalgeographic.com/travel/article/how-did-kannauj-become-a-perfume-capital",
+      "GI tag: https://www.india.gov.in/explore-india/odop/details/kannauj-perfume"
+    ]
+  },
+  // Day 4
+  {
+    answer: "Mysuru, Karnataka",
+    clues: [
+      "One of India's largest Tibetan settlements is in this district.",
+      "Beside the Kaveri here, dozens of old temples lie buried under sand.",
+      "A major tiger reserve on its edge lies close to the Nilgiri hills.",
+      "A style of yoga practised around the world is named after this place.",
+      "Its royal palace glows with nearly 100,000 bulbs on Sundays and during a famous Dasara festival."
+    ],
+    fact: "Before Dasara each year, workers replace around 15,000 to 20,000 bulbs on Mysuru Palace.",
+    sources: [
+      "Clue 1: https://tibet.net/?p=143737",
+      "Clues 2 and 3: https://karnatakatourism.org/tour-item/Mysuru",
+      "Clue 4: https://archive.joisyoga.com/practice/mysore-style/",
+      "Clue 5: https://karnatakatourism.org/experiences/mysore-palace-amba-vilas-palace-mysuru",
+      "Fact: https://www.deccanherald.com/india/karnataka/mysuru/mysuru-palace-spruces-up-for-dasara-defunct-bulbs-replaced-for-illumination-3722015"
+    ]
+  },
+  // Day 5
+  {
+    answer: "Majuli, Assam",
+    hiddenGem: true,  // shows the "Hidden gem" label for lesser-known districts
+    clues: [
+      "Women here shape clay pots using their hands and feet.",
+      "Artists here make masks from bamboo and clay for religious plays.",
+      "Its many monasteries keep old dances, music and drama alive.",
+      "A river has washed away more than half of this district in about a century.",
+      "This island in the Brahmaputra was the first in India to become a district."
+    ],
+    fact: "Majuli's masks and manuscript paintings both became officially protected crafts in 2024.",
+    sources: [
+      "Clues 1 and 2: https://www.aljazeera.com/features/2025/7/29/on-huge-river-island-in-indias-assam-annual-floods-threaten-tribal-arts",
+      "Clue 3 and fact: https://www.gktoday.in/short-note-majulis-satras-crafts-and-communities/",
+      "Clue 4: https://india.mongabay.com/2024/04/majulis-shrinking-wetlands-and-their-fight-for-survival/",
+      "Clue 5: https://majuli.assam.gov.in/about-district/district-glance"
+    ]
+  },
+  // Day 6
+  {
+    answer: "Jaisalmer, Rajasthan",
+    clues: [
+      "One of the world's heaviest flying birds still lives in this district.",
+      "In the 2011 census, it had only 17 people per square kilometre.",
+      "Sand hills cover much of this district near the Pakistan border.",
+      "Families have lived inside its old fort for generations.",
+      "It is called the Golden City because of its yellow sandstone fort and houses."
+    ],
+    fact: "Jaisalmer Fort dates back to 1156, and its walls turn honey-gold at sunset.",
+    sources: [
+      "Clue 1: https://en.vikaspedia.in/viewcontent/aspirational-districts/rajasthan/jaisalmer/know-your-district/places-to-visit-in-jaisalmer-district?lgn=en",
+      "Clues 2 and 3: https://en.wikipedia.org/wiki/Jaisalmer_district (find a stronger source)",
+      "Clue 4: https://artsandculture.google.com/story/_QXh_lxTBXx_JQ",
+      "Clue 5: https://artsandculture.google.com/exhibit/hALi_lxTBXx_JQ",
+      "Fact: https://qantas.com/travelinsider/en/explore/asia/india/the-fascinating-beauty-of-indias-jaisalmer-fort.html",
+      "Fact: https://www.thestatesman.com/supplements/evolve/brimming-with-grandeur-1502826265.html"
+    ]
+  },
+  // Day 7
+  {
+    answer: "Madurai, Tamil Nadu",
+    clues: [
+      "This place is famous for its jasmine flowers, which are even sent abroad.",
+      "Gandhi first appeared in public in his simple loincloth here, in 1921.",
+      "Every January, villages here hold famous jallikattu bull-taming events.",
+      "Its best-known drink is jigarthanda, made with milk and ice cream.",
+      "It is home to the Meenakshi Temple, with its tall carved towers."
+    ],
+    fact: "Madurai is nicknamed the city that never sleeps, because its shops and markets stay busy all night.",
+    sources: [
+      "Clue 1 and fact: https://www.india.com/travel/madurai/",
+      "Clue 2: https://www.mkgandhi.org/newannou/gandhi-loincloth.html",
+      "Clue 3: https://www.tamilnadutourism.tn.gov.in/destinations/madurai-district",
+      "Clue 3, January: https://theculturetrip.com/asia/india/articles/the-best-things-to-see-and-do-in-madurai-tamil-nadu",
+      "Clues 4 and 5: https://scope2025.tce.edu/MDU/index"
+    ]
+  }
+];
+
+// ---------- Pick today's puzzle ----------
+// Puzzle 1 appears on this date. Change it to your launch date later.
+const firstDay = "2026-12-26";
+
+function getDayNumber() {
+  // FOR TESTING ONLY: adding ?day=2 to the address shows day 2.
+  // Delete the next two lines before launch, or players can peek ahead.
+  const testDay = Number(new URLSearchParams(location.search).get("day"));
+  if (testDay >= 1) return Math.floor(testDay);
+
+  // Today's date in India, written like 2026-12-26
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const oneDay = 24 * 60 * 60 * 1000;
+  const daysPassed = Math.round((new Date(today) - new Date(firstDay)) / oneDay);
+  return Math.max(1, daysPassed + 1);
+}
+
+const dayNumber = getDayNumber();
+// After the last puzzle, the list starts again from the first one
+const puzzle = puzzles[(dayNumber - 1) % puzzles.length];
+
+// ---------- What the game remembers ----------
+let wrongGuesses = [];
+let gameOver = false;
+
+// Shortcut for finding something on the page by its id
+const get = (id) => document.getElementById(id);
+
+// The state is added to this clue automatically, so players from
+// anywhere in India get a fair chance. Change the number to move it.
+const stateClue = 4;
+
+// ---------- Show the clues ----------
+function showClues() {
+  const unlocked = gameOver ? puzzle.clues.length : wrongGuesses.length + 1;
+  get("clues").replaceChildren();
+
+  puzzle.clues.forEach((clue, index) => {
+    const isOpen = index < unlocked;
+    const row = document.createElement("li");
+    const number = document.createElement("span");
+    const text = document.createElement("span");
+
+    row.className = isOpen ? "" : "locked";
+    // Briefly highlight a clue that has just been unlocked
+    if (!gameOver && wrongGuesses.length > 0 && index === unlocked - 1) row.className = "new";
+    number.className = "number";
+    text.className = "text";
+    number.textContent = index + 1;
+    text.textContent = isOpen ? clue : "Locked";
+    if (isOpen && index + 1 === stateClue) {
+      const state = puzzle.answer.split(", ")[1];
+      text.textContent = "State: " + state + ". " + clue;
+    }
+
+    row.append(number, text);
+    get("clues").append(row);
+  });
+}
+
+// ---------- How well does a district match what was typed? ----------
+// 1 is the best match. 0 means no match.
+function matchRank(fullName, typed) {
+  const [name, state] = fullName.toLowerCase().split(", ");
+  const others = (otherNames[fullName] || []).map((n) => n.toLowerCase());
+
+  if (fullName.toLowerCase().startsWith(typed)) return 1;
+  if (others.some((n) => n.startsWith(typed))) return 2;
+  if (name.includes(" " + typed)) return 3;
+  if (state.startsWith(typed)) return 4;
+  if (name.includes(typed)) return 5;
+  return 0;
+}
+
+// ---------- Show matching districts while the player types ----------
+function showMatches() {
+  const typed = get("guessBox").value.trim().toLowerCase();
+  get("matches").replaceChildren();
+  get("message").textContent = "";
+  if (typed === "") return;
+
+  // Best matches first: the name itself, then other names, then the state
+  const found = districts
+    .map((name) => ({ name: name, rank: matchRank(name, typed) }))
+    .filter((match) => match.rank > 0)
+    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
+
+  if (found.length === 0) {
+    get("message").textContent = "No district found. Check the spelling.";
+  }
+
+  found.forEach(({ name }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name;
+    // If only another name matched, show it: "Kataka, Odisha (Cuttack)"
+    const other = (otherNames[name] || []).find((n) => n.toLowerCase().startsWith(typed));
+    if (other && !name.toLowerCase().startsWith(typed)) button.textContent += " (" + other + ")";
+    button.addEventListener("click", () => makeGuess(name));
+    get("matches").append(button);
+  });
+}
+
+// ---------- Check a guess ----------
+function makeGuess(name) {
+  if (gameOver) return;
+
+  if (wrongGuesses.includes(name)) {
+    get("message").textContent = "You already tried " + name + ".";
+    return;
+  }
+
+  get("guessBox").value = "";
+  get("matches").replaceChildren();
+
+  if (name === puzzle.answer) {
+    endGame(true);
+    return;
+  }
+
+  wrongGuesses.push(name);
+  saveGame(false, false);
+  const left = puzzle.clues.length - wrongGuesses.length;
+
+  if (left === 0) {
+    endGame(false);
+    return;
+  }
+
+  get("message").textContent =
+    "Not " + name + ". " + left + (left === 1 ? " guess" : " guesses") + " left.";
+  showClues();
+  get("guessBox").focus();
+}
+
+// ---------- Finish the game ----------
+// "restoring" is true when a finished game is shown again after a refresh
+function endGame(won, restoring = false) {
+  gameOver = true;
+  if (!restoring) {
+    saveGame(true, won);
+    updateStreak();
+  }
+  showClues();
+  get("guessArea").hidden = true;
+  get("message").textContent = "";
+
+  get("endingTitle").textContent = puzzle.answer;
+  get("endingScore").textContent = won
+    ? "Correct! You solved it in " + (wrongGuesses.length + 1) + " of " + puzzle.clues.length + "."
+    : "Out of guesses. This was the answer.";
+  get("endingFact").textContent = puzzle.fact;
+
+  get("ending").className = won ? "won" : "";
+  get("ending").hidden = false;
+  get("shareArea").hidden = false;
+  get("endingStreak").textContent = streakMessage();
+  resultText = makeResultText(won);
+  askForState();
+  if (!restoring) get("ending").scrollIntoView({ block: "nearest" });
+}
+
+// ---------- Share the result ----------
+let resultText = "";
+
+// Makes a message with no spoilers, such as:
+// DistrictDaily #5 (Hidden gem)
+// (red red red green squares) 4/5
+function makeResultText(won) {
+  const squares = "\u{1F7E5}".repeat(wrongGuesses.length) + (won ? "\u{1F7E9}" : "");
+  const score = won ? wrongGuesses.length + 1 : "X";
+  const lines = [
+    "DistrictDaily #" + dayNumber + (puzzle.hiddenGem ? " (Hidden gem)" : ""),
+    squares + " " + score + "/" + puzzle.clues.length,
+    won ? "Can you beat me?" : "Can you do better?"
+  ];
+  // Show the streak once it is at least 2 days long
+  if (readStreak().days >= 2) lines.splice(2, 0, "\u{1F525} " + readStreak().days + "-day streak");
+  // The link is added by itself once the game is online
+  if (location.protocol.startsWith("http")) lines.push(location.origin + location.pathname);
+  return lines.join("\n");
+}
+
+get("shareWhatsApp").addEventListener("click", () => {
+  window.open("https://wa.me/?text=" + encodeURIComponent(resultText), "_blank", "noopener");
+});
+
+get("shareCopy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(resultText);
+    get("shareMessage").textContent = "Copied. Paste it in any chat.";
+  } catch (error) {
+    get("shareMessage").textContent = "Your browser blocked copying. Use the WhatsApp button instead.";
+  }
+});
+
+// ---------- Save and read small things on the player's phone ----------
+// Some browsers block this, so the game must keep working without it.
+function saveOnPhone(key, value) {
+  try { localStorage.setItem(key, value); } catch (error) { /* not saved */ }
+}
+function readFromPhone(key) {
+  try { return localStorage.getItem(key); } catch (error) { return null; }
+}
+
+function readSaved(key) {
+  try { return JSON.parse(readFromPhone(key)); } catch (error) { return null; }
+}
+
+// ---------- Remember today's game ----------
+// Testing with ?day= never saves anything, so it can't change a real streak.
+const testing = new URLSearchParams(location.search).has("day");
+
+// Counts days in India, so "yesterday" is always today minus 1
+const today = Math.round(
+  new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })) / 86400000
+);
+
+function saveGame(finished, won) {
+  if (testing) return;
+  const game = { date: today, answer: puzzle.answer, guesses: wrongGuesses, finished: finished, won: won };
+  saveOnPhone("todaysGame", JSON.stringify(game));
+}
+
+// After a refresh, carry on from where the player stopped
+function restoreGame() {
+  const game = readSaved("todaysGame");
+  if (testing || !game || game.date !== today || game.answer !== puzzle.answer) return;
+  wrongGuesses = game.guesses;
+  if (game.finished) endGame(game.won, true);
+}
+
+// ---------- Streak: days PLAYED in a row, won or lost ----------
+function readStreak() {
+  return readSaved("streak") || { days: 0, lastDay: 0 };
+}
+
+function updateStreak() {
+  const streak = readStreak();
+  if (testing || streak.lastDay === today) return;
+  const playedYesterday = streak.lastDay === today - 1;
+  const days = playedYesterday ? streak.days + 1 : 1;
+  saveOnPhone("streak", JSON.stringify({ days: days, lastDay: today }));
+}
+
+function streakMessage() {
+  if (testing) return "Test mode: streaks are not counted.";
+  const days = readStreak().days;
+  const start = days >= 2 ? days + "-day streak! " : days === 1 ? "Your streak starts today. " : "";
+  return start + "The next puzzle arrives at midnight.";
+}
+
+// ---------- Ask which state the player is from ----------
+function askForState() {
+  // Ask only once. When testing with ?day=, ask every time so you can see it.
+  if (readFromPhone("homeState") && !testing) return;
+
+  const choices = ["Choose one", ...Object.keys(districtsByState), "Outside India"];
+  get("stateChoice").replaceChildren(...choices.map((name) => new Option(name)));
+  get("stateQuestion").hidden = false;
+}
+
+function finishStateQuestion(answer) {
+  // For now this stays on the player's phone. When analytics is added,
+  // send the answer from here (but never when it is "skipped").
+  saveOnPhone("homeState", answer);
+  get("stateQuestion").hidden = true;
+  get("stateThanks").textContent = answer === "skipped" ? "" : "Thanks! See you tomorrow.";
+}
+
+get("stateSkip").addEventListener("click", () => finishStateQuestion("skipped"));
+get("stateSave").addEventListener("click", () => {
+  // Choice 0 is "Choose one", which is not an answer
+  if (get("stateChoice").selectedIndex === 0) get("stateChoice").focus();
+  else finishStateQuestion(get("stateChoice").value);
+});
+
+// ---------- Streak popup (switched off) ----------
+// Change this to true only when login really works.
+const loginReady = false;
+
+// Shows only when a streak of 2 or more days has been broken.
+function showRevivePopup(lostStreak) {
+  const preview = new URLSearchParams(location.search).get("preview") === "revive";
+  if (!loginReady && !preview) return;
+  get("reviveTitle").textContent = "Save your " + lostStreak + "\u2011day streak?";
+  get("revivePopup").showModal();
+}
+
+get("reviveNo").addEventListener("click", () => get("revivePopup").close());
+get("reviveLogin").addEventListener("click", () => {
+  // The real login step goes here later
+  get("reviveMessage").textContent = "Login isn't connected yet.";
+});
+
+// FOR TESTING ONLY: add ?preview=revive to the address to see the popup
+if (new URLSearchParams(location.search).get("preview") === "revive") showRevivePopup(12);
+
+// ---------- Start ----------
+get("guessBox").addEventListener("input", showMatches);
+restoreGame();
+const oldStreak = readStreak();
+if (oldStreak.days >= 2 && oldStreak.lastDay < today - 1) showRevivePopup(oldStreak.days);
+
+get("dayLabel").textContent = "Puzzle " + dayNumber;
+get("gemLabel").hidden = !puzzle.hiddenGem;
+showClues();
+</script>
+</body>
+</html>
