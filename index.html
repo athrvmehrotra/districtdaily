@@ -224,7 +224,8 @@
 </main>
 <footer>
   District list from <a href="https://themapsdaily.com">TheMapsDaily</a>
-  (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), edited for this game.
+  (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), edited for this game.<br>
+  This game counts plays and results. It doesn't collect names or emails.
 </footer>
 
 <!-- ============ THE DISTRICT LIST ============ -->
@@ -703,6 +704,8 @@ function endGame(won, restoring = false) {
   if (!restoring) {
     saveGame(true, won);
     updateStreak();
+    sendOnceToday("day-" + dayNumber + (won ? " solved-on-clue-" + (wrongGuesses.length + 1) : " failed"));
+    sendOnceToday("streak-" + readStreak().days);
   }
   showClues();
   get("guessArea").hidden = true;
@@ -745,12 +748,14 @@ function makeResultText(won) {
 }
 
 get("shareWhatsApp").addEventListener("click", () => {
+  sendOnceToday("day-" + dayNumber + " shared");
   window.open("https://wa.me/?text=" + encodeURIComponent(resultText), "_blank", "noopener");
 });
 
 get("shareCopy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(resultText);
+    sendOnceToday("day-" + dayNumber + " shared");
     get("shareMessage").textContent = "Copied. Paste it in any chat.";
   } catch (error) {
     get("shareMessage").textContent = "Your browser blocked copying. Use the WhatsApp button instead.";
@@ -824,8 +829,7 @@ function askForState() {
 }
 
 function finishStateQuestion(answer) {
-  // For now this stays on the player's phone. When analytics is added,
-  // send the answer from here (but never when it is "skipped").
+  if (answer !== "skipped") sendEvent("from " + answer);
   saveOnPhone("homeState", answer);
   get("stateQuestion").hidden = true;
   get("stateThanks").textContent = answer === "skipped" ? "" : "Thanks! See you tomorrow.";
@@ -859,6 +863,62 @@ get("reviveLogin").addEventListener("click", () => {
 // FOR TESTING ONLY: add ?preview=revive to the address to see the popup
 if (new URLSearchParams(location.search).get("preview") === "revive") showRevivePopup(12);
 
+// ---------- Analytics: counts plays with GoatCounter ----------
+// Put your GoatCounter code between the quotes. For "mygame.goatcounter.com",
+// the code is mygame. Leave it empty to switch analytics off.
+const analyticsCode = "districtdaily";
+
+const analyticsOn = analyticsCode !== "" && location.protocol === "https:" && !testing;
+
+// Each tester gets a personal link ending in ?p=01, ?p=02 and so on.
+// The number is remembered, then removed from the address so that a tester
+// who copies the address doesn't pass their number to someone else.
+const testerInLink = new URLSearchParams(location.search).get("p");
+if (/^\d{1,3}$/.test(testerInLink || "")) {
+  saveOnPhone("tester", testerInLink.padStart(2, "0"));
+  history.replaceState(null, "", location.pathname);
+}
+const tester = readFromPhone("tester");
+
+// Events wait here until the GoatCounter script has loaded
+let waitingEvents = [];
+
+function sendEvent(name) {
+  if (!analyticsOn) return;
+  waitingEvents.push(name);
+  if (tester) waitingEvents.push("tester-" + tester + " " + name);
+  sendWaitingEvents();
+}
+
+function sendWaitingEvents() {
+  if (!window.goatcounter || !window.goatcounter.count) return;
+  waitingEvents.forEach((name) => {
+    // no_session counts everyone, even when players share the same Wi-Fi
+    window.goatcounter.count({ path: name, title: name, event: true, no_session: true });
+  });
+  waitingEvents = [];
+}
+
+// Sends an event only once a day for each player
+function sendOnceToday(name) {
+  let sent = readSaved("sentToday");
+  if (!sent || sent.date !== today) sent = { date: today, names: [] };
+  if (sent.names.includes(name)) return;
+  sent.names.push(name);
+  saveOnPhone("sentToday", JSON.stringify(sent));
+  sendEvent(name);
+}
+
+if (analyticsOn) {
+  window.goatcounter = { no_onload: true };
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://gc.zgo.at/count.js";
+  script.dataset.goatcounter = "https://" + analyticsCode + ".goatcounter.com/count";
+  script.addEventListener("load", sendWaitingEvents);
+  document.head.append(script);
+}
+
 // ---------- Start ----------
 get("guessBox").addEventListener("input", showMatches);
 restoreGame();
@@ -868,6 +928,7 @@ if (oldStreak.days >= 2 && oldStreak.lastDay < today - 1) showRevivePopup(oldStr
 get("dayLabel").textContent = "Puzzle " + dayNumber;
 get("gemLabel").hidden = !puzzle.hiddenGem;
 showClues();
+sendOnceToday("day-" + dayNumber + " opened");
 </script>
 </body>
 </html>
