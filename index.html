@@ -890,14 +890,29 @@ function sendEvent(name) {
   sendWaitingEvents();
 }
 
-function sendWaitingEvents() {
-  if (!window.goatcounter || !window.goatcounter.count) return;
-  waitingEvents.forEach((name) => {
-    // no_session counts everyone, even when players share the same Wi-Fi
-    window.goatcounter.count({ path: name, title: name, event: true, no_session: true });
-  });
-  waitingEvents = [];
+// GoatCounter accepts only 4 events a second from one player,
+// so events are sent one at a time with a small gap.
+let sending = false;
+
+function sendNextEvent() {
+  const name = waitingEvents.shift();
+  // no_session counts everyone, even when players share the same Wi-Fi
+  window.goatcounter.count({ path: name, title: name, event: true, no_session: true });
 }
+
+function sendWaitingEvents() {
+  if (sending || waitingEvents.length === 0) return;
+  if (!window.goatcounter || !window.goatcounter.count) return;
+  sending = true;
+  sendNextEvent();
+  setTimeout(() => { sending = false; sendWaitingEvents(); }, 350);
+}
+
+// If the player leaves early, send whatever is still waiting
+window.addEventListener("pagehide", () => {
+  if (!window.goatcounter || !window.goatcounter.count) return;
+  while (waitingEvents.length > 0) sendNextEvent();
+});
 
 // Sends an event only once a day for each player
 function sendOnceToday(name) {
